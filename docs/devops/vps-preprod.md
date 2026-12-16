@@ -67,6 +67,7 @@ Les valeurs hexadécimales évitent tout caractère à échapper (URL de base, `
 | `DB_NAME`, `DB_USER` | `app` | Défauts |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | aléatoires | MariaDB non exposée |
 | `MAILPIT_USER`, `MAILPIT_PASSWORD` | au choix | Authentification HTTP basique de l'interface (`MP_UI_AUTH`, vérifié sur Mailpit v1.35.1) |
+| `MATOMO_URL`, `MATOMO_SITE_ID` | `https://matomo.cf2m.tech/`, `3` | Facultatif (défauts du compose) : suivi d'audience sur toutes les pages, back-office compris ; vides = désactivé. Voir `src/Analytics/MatomoConfig.php` |
 | `LOAD_DEMO_DATA` | `1` | Charge la démo au démarrage **si la base est vide** |
 
 `APP_ENV=prod`, `APP_DEBUG=0`, `TRUSTED_HOSTS`, `DATABASE_URL`, `MAILER_DSN=smtp://tp-cordes-mailer:1025`, `LOCK_DSN`, `MESSENGER_TRANSPORT_DSN` et `APP_SHARE_DIR` sont fixés par le compose.

@@ -13,6 +13,11 @@
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
         <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/cormorant-garamond/cormorant-garamond-latin-500-normal.woff2') }}">
         {% block stylesheets %}{% endblock %}
+        {# Suivi Matomo : rien n'est rendu tant que MATOMO_URL et MATOMO_SITE_ID ne sont pas renseignés. `defer` + <head> : non réexécuté par Turbo #}
+        {% if matomo.enabled %}
+            {{ matomo.metaTags|raw }}
+            <script src="{{ asset('matomo.js') }}" defer></script>
+        {% endif %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
