@@ -1,0 +1,43 @@
+# Contexte de build des images de préproduction (docker/preprod/Dockerfile)
+.git
+.github
+.idea
+.claude
+.phpunit.cache
+.php-cs-fixer.cache
+
+# Secrets et surcharges locales : jamais dans une image
+.env.local
+.env.local.php
+.env.local*
+.env.*.local
+.env.preprod
+**/.env.preprod
+.env.dev
+.env.test
+# `.env` écrit par Dokploy à côté du compose (secrets de l'onglet Environment)
+docker/preprod/.env
+docker/preprod/compose.yaml
+
+# Générés dans l'image (composer install --no-dev, build, cache:warmup)
+vendor
+var
+public/bundles
+public/assets
+assets/vendor
+
+# Données utilisateur : dans des volumes, jamais dans l'image
+public/uploads
+public/media
+
+# Inutiles à l'exécution
+tests
+phpunit.dist.xml
+phpstan.dist.neon
+.php-cs-fixer.dist.php
+documentation-dev
+docs
+*.md
+compose*.yaml
+docker/php
+docker/mariadb
