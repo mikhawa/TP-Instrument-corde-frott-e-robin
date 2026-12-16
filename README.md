@@ -33,6 +33,7 @@ docker compose exec php php bin/console doctrine:migrations:migrate --env=test -
 - [Schéma de la base de données](docs/architecture/database-schema.md) et [décisions d'architecture](docs/architecture/decisions/)
 - [Environnement Docker de dev](docs/devops/docker-setup.md) : services, volumes, variables d'environnement, dépannage WSL
 - [Intégration continue GitHub Actions](docs/devops/github-actions.md) : lint, PHPStan, PHP-CS-Fixer, migrations et PHPUnit sur MariaDB éphémère
+- [Préproduction Dokploy](docs/devops/vps-preprod.md) : compose `compose.preprod.yaml`, variables, domaines HTTPS, données de démo, exploitation
 
 ## Projet instruments de musique
 

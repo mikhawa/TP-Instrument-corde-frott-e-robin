@@ -16,6 +16,17 @@ x-app-env: &app-env
   LOAD_DEMO_DATA: ${LOAD_DEMO_DATA:-0}
 
 services:
+  # Tâche unique : droits d'écriture de www-data (uid 33) sur le volume des uploads / miniatures. Nécessaire car
+  # nginx peut créer le volume avant php (propriétaire root) et ne l'initialise alors pas avec les droits de l'image.
+  volumes-init:
+    image: busybox:1.37
+    user: "0:0"
+    command: ["sh", "-c", "chown 33:33 /uploads /media && chmod 755 /uploads /media"]
+    volumes:
+      - uploads:/uploads
+      - media:/media
+    restart: "no"
+
   nginx:
     build:
       context: .
@@ -28,6 +39,8 @@ services:
       - uploads:/var/www/html/public/uploads:ro
       - media:/var/www/html/public/media:ro
     depends_on:
+      volumes-init:
+        condition: service_completed_successfully
       php:
         condition: service_healthy
     healthcheck:
@@ -48,6 +61,8 @@ services:
       - uploads:/var/www/html/public/uploads
       - media:/var/www/html/public/media
     depends_on:
+      volumes-init:
+        condition: service_completed_successfully
       database:
         condition: service_healthy
     healthcheck:
