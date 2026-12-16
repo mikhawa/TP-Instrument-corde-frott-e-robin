@@ -9,9 +9,15 @@
 # Secrets et surcharges locales : jamais dans une image
 .env.local
 .env.local.php
+.env.local*
 .env.*.local
 .env.preprod
+**/.env.preprod
+.env.dev
 .env.test
+# `.env` écrit par Dokploy à côté du compose (secrets de l'onglet Environment)
+docker/preprod/.env
+docker/preprod/compose.yaml
 
 # Générés dans l'image (composer install --no-dev, build, cache:warmup)
 vendor

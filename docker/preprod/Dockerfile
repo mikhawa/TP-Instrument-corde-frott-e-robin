@@ -1,12 +1,14 @@
 # syntax=docker/dockerfile:1
 # Images de PRÉPRODUCTION (Dokploy) : cibles `php` (php-fpm) et `nginx` (statiques + proxy FastCGI).
-# Contexte de build = racine du dépôt (voir compose.preprod.yaml). Le Dockerfile de dev reste docker/php/Dockerfile.
+# Contexte de build = racine du dépôt (voir docker/preprod/compose.yaml). Le Dockerfile de dev reste docker/php/Dockerfile.
 
 # ---- Base PHP : extensions alignées sur docker/php/Dockerfile ----
 FROM php:8.5-fpm AS base
 COPY --from=ghcr.io/mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions intl pdo_mysql gd imagick opcache zip \
     && rm -rf /var/lib/apt/lists/*
+# php.ini de production officiel, puis surcharges de l'application
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/preprod/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 
 # ---- Build : dépendances de prod, assets compilés, cache chauffé ----
@@ -37,11 +39,13 @@ RUN export APP_SECRET=build-only DATABASE_URL='mysql://u:p@database:3306/app?ser
 # ---- Cible php : php-fpm non-root ----
 FROM base AS php
 WORKDIR /var/www/html
-COPY --from=build --chown=www-data:www-data /app /var/www/html
+# Code en root:root (lecture seule pour php-fpm) ; www-data n'écrit que dans var/, public/uploads et public/media
+COPY --from=build /app /var/www/html
 COPY --chmod=0755 docker/preprod/entrypoint.sh /usr/local/bin/app-entrypoint
-# Dossiers inscriptibles (le volume nommé hérite de ces droits à sa création)
+# Dossiers inscriptibles uniquement (le volume nommé hérite de ces droits à sa création)
 RUN mkdir -p var/cache var/log public/uploads/products public/media \
-    && chown -R www-data:www-data var public/uploads public/media
+    && chown -R www-data:www-data var public/uploads public/media \
+    && chown root:root /var/www/html && chmod 755 /var/www/html
 USER www-data
 ENTRYPOINT ["app-entrypoint"]
 CMD ["php-fpm"]

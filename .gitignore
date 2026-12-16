@@ -37,3 +37,6 @@ phpstan.neon
 
 # Variables de préproduction réelles (Dokploy les fournit ; copie locale éventuelle)
 /.env.preprod
+
+# .env écrit par Dokploy à côté du compose de préproduction (secrets)
+/docker/preprod/.env
