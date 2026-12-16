@@ -189,5 +189,5 @@ HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d --build
 ## À faire pour la préproduction
 
 - **HSTS** : `Strict-Transport-Security "max-age=31536000; includeSubDomains" always` à ajouter dans Nginx, uniquement en HTTPS (absent en dev, HTTP).
-- **`compose.preprod`** (fichier séparé) : pas de phpMyAdmin ni de Mailpit exposés, pas de montage du code en écriture, secrets par variables d'environnement, TLS en frontal, `default_server` Nginx rejetant les hôtes inconnus (avec `framework.trusted_hosts`).
+- **`docker/preprod/compose.yaml`** (fichier séparé) : pas de phpMyAdmin ni de Mailpit exposés, pas de montage du code en écriture, secrets par variables d'environnement, TLS en frontal, `default_server` Nginx rejetant les hôtes inconnus (avec `framework.trusted_hosts`).
 - Publier les ports sur l'interface strictement nécessaire (443 seulement).
