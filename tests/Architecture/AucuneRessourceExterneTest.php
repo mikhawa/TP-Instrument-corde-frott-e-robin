@@ -59,4 +59,18 @@ final class AucuneRessourceExterneTest extends TestCase
 
         self::assertSame(0, preg_match('/import\s[^;]*["\']https?:\/\//', $contenu), 'import de module externe dans app.js');
     }
+
+    /**
+     * Seule exception possible : Matomo, et seulement si configuré. Les gabarits ne contiennent donc aucune URL
+     * externe en dur (elle vient de MATOMO_URL) et le script du suivi n'en contient pas non plus.
+     */
+    public function testMatomoNEstJamaisEnDurDansLeCodeFront(): void
+    {
+        $script = (string) file_get_contents(self::RACINE.'/assets/matomo.js');
+        self::assertSame(0, preg_match('#(?:https?:)?//[a-z0-9.-]+\.[a-z]{2,}#i', $script), 'URL en dur dans matomo.js');
+
+        foreach ((new Finder())->files()->in(self::RACINE.'/templates')->name('*.twig') as $fichier) {
+            self::assertStringNotContainsStringIgnoringCase('matomo.cf2m', $fichier->getContents(), $fichier->getRelativePathname());
+        }
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Analytics\MatomoConfig;
 use App\Service\Admin\DashboardStats;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
@@ -25,6 +26,7 @@ class DashboardController extends AbstractDashboardController
 {
     public function __construct(
         private readonly DashboardStats $stats,
+        private readonly MatomoConfig $matomo,
         #[Autowire('%app.brand_name%')]
         private readonly string $brandName,
     ) {
@@ -65,11 +67,18 @@ class DashboardController extends AbstractDashboardController
 
     public function configureAssets(): Assets
     {
-        return Assets::new()
+        $assets = Assets::new()
             ->addCssFile('styles/fonts.css')
             ->addCssFile('styles/admin.css')
             // Icônes Tabler (Symfony UX Icons, SVG locaux) à la place de FontAwesome : noms sans préfixe.
             ->useCustomIconSet('tabler');
+
+        // Suivi Matomo (si configuré) : même script que la vitrine, paramètres passés par <meta>.
+        if ($this->matomo->isEnabled()) {
+            $assets->addHtmlContentToHead($this->matomo->metaTags())->addJsFile('matomo.js');
+        }
+
+        return $assets;
     }
 
     public function configureMenuItems(): iterable

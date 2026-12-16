@@ -3,6 +3,7 @@ twig:
     globals:
         brand_name: '%app.brand_name%'
         maison: '%app.maison%'
+        matomo: '@App\Analytics\MatomoConfig'
 
 when@test:
     twig:

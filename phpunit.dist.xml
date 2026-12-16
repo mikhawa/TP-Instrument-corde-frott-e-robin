@@ -17,6 +17,8 @@
         <server name="SHELL_VERBOSITY" value="-1" />
         <!-- Prime sur MAILER_DSN défini par compose.yaml (les vraies variables d'environnement l'emportent sur .env.test) :
              aucun email de test ne doit partir vers Mailpit. -->
+        <server name="MATOMO_URL" value="" force="true" />
+        <server name="MATOMO_SITE_ID" value="" force="true" />
         <env name="MAILER_DSN" value="null://null" force="true" />
     </php>
 

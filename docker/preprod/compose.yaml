@@ -23,6 +23,9 @@ x-app-env: &app-env
   TRUSTED_PROXIES: ${TRUSTED_PROXIES:-PRIVATE_SUBNETS}
   DEFAULT_URI: ${DEFAULT_URI:-https://robin.cf2m.tech}
   LOAD_DEMO_DATA: ${LOAD_DEMO_DATA:-0}
+  # Suivi d'audience Matomo (vider les deux pour le désactiver)
+  MATOMO_URL: ${MATOMO_URL:-https://matomo.cf2m.tech/}
+  MATOMO_SITE_ID: ${MATOMO_SITE_ID:-3}
   # Redondants avec le `.env` du dépôt, mais conservés par sécurité si ce fichier était remplacé
   LOCK_DSN: flock
   MESSENGER_TRANSPORT_DSN: doctrine://default?auto_setup=0
