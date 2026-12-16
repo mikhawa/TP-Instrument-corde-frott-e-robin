@@ -1,0 +1,106 @@
+# Stack de PRÉPRODUCTION pour Dokploy (application de type « Compose », chemin : ./compose.preprod.yaml).
+# Autonome : aucune valeur sensible ici, tout vient des variables d'environnement Dokploy (voir .env.preprod.dist).
+# AUCUN port publié sur l'hôte : Traefik route les domaines configurés dans Dokploy vers nginx:80 et mailer:8025.
+# Pas de `container_name` ni de labels Traefik : Dokploy les gère. Pas de phpMyAdmin.
+name: tp-cordes-preprod
+
+x-app-env: &app-env
+  APP_ENV: prod
+  APP_DEBUG: "0"
+  APP_SECRET: ${APP_SECRET:?APP_SECRET requis (openssl rand -hex 32)}
+  DATABASE_URL: mysql://${DB_USER:-app}:${DB_PASSWORD:?DB_PASSWORD requis}@database:3306/${DB_NAME:-app}?serverVersion=11.4.0-MariaDB&charset=utf8mb4
+  MAILER_DSN: smtp://mailer:1025
+  TRUSTED_HOSTS: ${TRUSTED_HOSTS:-^robin\.cf2m\.tech$$}
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-PRIVATE_SUBNETS}
+  DEFAULT_URI: ${DEFAULT_URI:-https://robin.cf2m.tech}
+  LOAD_DEMO_DATA: ${LOAD_DEMO_DATA:-0}
+
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/preprod/Dockerfile
+      target: nginx
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - uploads:/var/www/html/public/uploads:ro
+      - media:/var/www/html/public/media:ro
+    depends_on:
+      php:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [default, dokploy-network]
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/preprod/Dockerfile
+      target: php
+    restart: unless-stopped
+    environment: *app-env
+    volumes:
+      - uploads:/var/www/html/public/uploads
+      - media:/var/www/html/public/media
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      # php-fpm écoute-t-il sur 9000 ? (l'entrypoint migre et charge la démo avant de démarrer fpm)
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+
+  database:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-app}
+      MARIADB_USER: ${DB_USER:-app}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD requis}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD requis}
+    volumes:
+      - database_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  mailer:
+    # Mailpit capture TOUS les emails (aucun envoi réel). Interface protégée par mot de passe (MP_UI_AUTH).
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    expose:
+      - "8025"
+    environment:
+      MP_UI_AUTH: ${MAILPIT_USER:?MAILPIT_USER requis}:${MAILPIT_PASSWORD:?MAILPIT_PASSWORD requis}
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "500"
+    volumes:
+      - mailpit_data:/data
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [default, dokploy-network]
+
+volumes:
+  database_data:
+  uploads:
+  media:
+  mailpit_data:
+
+networks:
+  # Réseau de Traefik créé par Dokploy (externe). En local (test hors Dokploy) : `docker network create dokploy-network`.
+  dokploy-network:
+    external: true

@@ -18,3 +18,6 @@ when@dev: &dev
     #        autoconfigure: true
 
 when@test: *dev
+
+# Préproduction : paquets en `require` (chargement des données de démo, voir docs/devops/vps-preprod.md)
+when@prod: *dev
