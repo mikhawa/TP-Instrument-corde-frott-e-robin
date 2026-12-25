@@ -10,6 +10,11 @@ Création d'un site d'e-commerce factice sur les instruments de musique pour les
 | phpMyAdmin           | <http://localhost:8080> |
 | Mailpit (emails)     | <http://localhost:8025> |
 
+## Dates de migration
+- 2026-12-25
+- 
+
+
 ## Commandes Docker principales
 
 ```bash
